@@ -7,7 +7,7 @@ description: "The nouns of Jam: workspaces, projects, prompts, scans, answers, t
 
 An API key belongs to one workspace. Possession of the key is access to that workspace: everything the key reads or changes is scoped to it. `GET /v1/me` names the workspace and the person who created the key.
 
-A key acts with its creator's current role in the workspace. A member's key can do what a member can do in the dashboard; owner-only actions (managing billing) need the owner. If the creator leaves the workspace, their keys stop working. A key cannot create other keys, and can revoke only itself.
+A key acts with its creator's current role in the workspace. A member's key can do what a member can do in the dashboard; managing billing needs the owner, or an admin of every workspace the owner has. If the creator leaves the workspace, their keys stop working. A key cannot create other keys, and can revoke only itself.
 
 ## Connecting a founder (agent connect)
 
@@ -19,7 +19,7 @@ A project is one website Jam tracks, with its brand, competitors and prompts. A 
 
 ## Prompts
 
-A prompt is a question a buyer asks an AI assistant, like "best invoicing tool for freelancers". Jam asks each tracked prompt on every platform on every scan. Each prompt has a `topic`, an `intent` and a `persona` (`discoverer`, `buyer`, `evaluator`, `competitor`, `branded` or `control`, the same values `POST /v1/prompts` takes). They are set when the prompt is added; `PATCH /v1/prompts/{promptId}` changes only the wording, so to change a topic or persona, remove the prompt and add it again. Your plan sets how many prompts you can track; `GET /v1/prompts/cap` shows the cap and how much room is left. Add, edit, pause, replace and remove prompts under `/v1/prompts`, or ask Jam to suggest more with `POST /v1/prompts/suggestions`.
+A prompt is a question a buyer asks an AI assistant, like "best invoicing tool for freelancers". Jam asks each tracked prompt on every platform on every scan. Each prompt has a `topic`, an `intent` and a `persona` (`discoverer`, `buyer`, `evaluator`, `competitor`, `branded` or `control`, the same values `POST /v1/prompts` takes). Persona and intent are set when the prompt is added and never change; `PATCH /v1/prompts/{promptId}` changes the wording, the topic or both, keeping the prompt's history. To change a persona, remove the prompt and add it again. Your plan sets how many prompts you can track; `GET /v1/prompts/cap` shows the cap and how much room is left. Add, edit, pause, replace and remove prompts under `/v1/prompts` (`PUT /v1/prompts` changes up to 100 in one call), or ask Jam to suggest more with `POST /v1/prompts/suggestions`. See [Prompts](/tracking/prompts).
 
 ## Scans (visibility runs)
 
@@ -47,7 +47,24 @@ The numbers on the dashboard: visibility score, mentions, citation share (a 0 to
 
 ## Brand and competitors
 
-`GET /v1/brand` is how Jam describes your company and who it compares you with. Change the positioning with `PATCH /v1/brand` and the competitors under `/v1/brand/competitors`.
+`GET /v1/brand` is how Jam describes your company and who it compares you with. In a new project's first minute or so it answers `409 setup_in_progress` with `Retry-After`.
+
+`PATCH /v1/brand` saves the positioning, the brand name answers are matched against (`brandName`), the [look-alike products](#name-collisions) (`notConfusedWith`), or any of them together. A new name re-checks stored answers; it cannot be the name of a measured competitor.
+
+Jam measures every competitor research finds. The ones you pin lead the dashboard:
+
+| Do | Route |
+| --- | --- |
+| See the pinned list and every competitor measured | `GET /v1/brand/competitors` |
+| Pin more, keeping those pinned | `POST /v1/brand/competitors` (each a name or `{ name, domain?, aliases? }`) |
+| Replace the pinned list | `PUT /v1/brand/competitors` |
+| Unpin one (it stays measured) | `DELETE /v1/brand/competitors/{name}` |
+| Unpin all (the list stays measured) | `DELETE /v1/brand/competitors` |
+| Set a competitor's domain or other names | `PATCH /v1/brand/competitors/{name}` |
+
+A domain or other names are matched in answers from the next scan on, and on a researched project in answers from the last 90 days. `{name}` is case-insensitive and URL-encoded; an alias or domain works too.
+
+`POST /v1/brand/recalibrations` rebuilds research, demand and the content plan toward the current positioning. On a plan with a prompt limit it also replaces the prompts Jam suggested over the next fill; prompts you wrote, edited or paused stay. A plain `PATCH /v1/brand` changes no prompts.
 
 ## Research
 
@@ -85,7 +102,9 @@ When a project's first research run finishes, Jam drafts up to 3 new pages (the 
 
 ## Plan state and billing
 
-When a plan ends the workspace becomes read-only: reads keep working and writes answer `402 plan_inactive` until the plan is resumed in the dashboard. Every `402` carries `resolveUrl`, the dashboard page where a person fixes it. `GET /v1/billing` returns the plan state, whether this key's creator can manage billing (`canManage`, owners only) and the links to manage billing, resume the plan, buy credits and change plan. The API never charges a card or opens a checkout itself: a person does that on those pages.
+When a plan ends the workspace becomes read-only: reads keep working and writes answer `402 plan_inactive` until the plan is resumed in the dashboard. Every `402` carries `resolveUrl`, the dashboard page where a person fixes it. `GET /v1/billing` returns the plan state, whether this key's creator can manage billing (`canManage`: the owner, or an admin of every workspace the owner has) and the links to manage billing, resume the plan, buy credits and change plan. The API never charges a card or opens a checkout itself: a person does that on those pages.
+
+During the free trial the workspace runs on a smaller plan than the one bought (`plan.purchased`), and going past it answers `402 trial_limit`. One plan can also be split across the owner's workspaces. See [Plans and credits](/billing/plans-and-credits).
 
 ## Lists and pages
 

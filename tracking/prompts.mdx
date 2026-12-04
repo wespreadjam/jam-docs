@@ -7,7 +7,11 @@ A prompt is a question a buyer asks an AI assistant, like "best invoicing tool f
 
 ## Prompt capacity
 
-Your plan sets how many prompts you can track, from 50 to 1,000 in steps of 50. `get_prompt_cap` shows the cap and how much room is left. Adding past the cap is refused.
+Your plan sets how many prompts you can track, from 50 to 1,000 in steps of 50. `get_prompt_cap` shows the cap and how much room is left. A paused prompt keeps its slot; a removed one frees it.
+
+Adding past the cap is refused with `409`, `reason` `prompt_cap_reached`, and `context` `{ activeCount, cap, room, requested }`. A bulk add is checked once over the whole batch: if it does not fit, nothing is added. During a free trial that tracks fewer prompts than the plan bought, the refusal is `402 trial_limit` instead (see [Plans and credits](/billing/plans-and-credits#free-trial)).
+
+If a plan is split across several workspaces, each workspace's cap is its share. See [Splitting a plan](/billing/plans-and-credits#splitting-a-plan-across-workspaces).
 
 ## Topics and personas
 
@@ -21,7 +25,11 @@ Every prompt has a `topic` (prompts without one go under "General") and a `perso
 | `competitor` | A question that names a competitor. Tracked, not scored. |
 | `branded`    | A question that names you. Tracked, not scored.          |
 
-Topic and persona are set when a prompt is added. Rewording a prompt keeps them; to change either, remove the prompt and add it again.
+Persona and intent are set when a prompt is added and never change: to change them, remove the prompt and add it again. The topic can change: `edit_prompt` with `topic` moves a prompt to another topic and keeps its history (`topic: null` clears it). `list_prompt_topics` lists the topics with their prompt counts.
+
+## Scored and unscored
+
+A prompt that names your brand (by name, alias, domain or domain label) or names a tracked competitor is tracked and its answers are kept, but it does not count toward visibility, mentions or citation share. Each prompt says so: `branded`, `scored`, and `unscoredReason` (`names_your_brand` or `names_a_competitor`).
 
 ## Change what is tracked
 
@@ -29,12 +37,27 @@ Edit prompts on the dashboard's prompts page, or over the API and MCP:
 
 | Do | Tools |
 | --- | --- |
-| Add one or many | `add_prompt`, `add_prompts_bulk` |
-| Reword in place (history kept) | `edit_prompt`, `edit_prompts_bulk` |
+| Read one, tracked or removed | `get_prompt` |
+| Add one, or up to 100 at once | `add_prompt`, `add_prompts_bulk` |
+| Reword or change the topic in place (history kept) | `edit_prompt` |
 | Replace (history reset) | `replace_prompt` |
-| Pause or resume | `pause_prompt` |
+| Pause or resume one | `pause_prompt` |
 | Stop tracking one, or a whole topic | `remove_prompt`, `remove_prompt_topic` |
+| Reword, retopic, pause, resume or remove up to 100 in one call | `edit_prompts_bulk` |
 | Ask Jam for more | `suggest_prompts`, then `get_prompt_suggestion` for progress |
+| Stop Jam's suggestions | `cancel_prompt_suggestion` |
+
+For many changes, use `edit_prompts_bulk` (`PUT /v1/prompts`) rather than one call per prompt: writes are limited to 2 a second. Each item sends its `id` with `text`, `topic`, `paused` (`true` or `false`), or `remove: true` alone. The call is atomic: one bad item and nothing changes.
+
+```json
+{ "prompts": [
+  { "id": "6b1f...", "paused": true },
+  { "id": "0c9e...", "topic": "Pricing" },
+  { "id": "a47d...", "remove": true }
+] }
+```
+
+Removing, pausing or archiving prompts while `suggest_prompts` is still filling stops the fill, so it cannot add prompts back; the answer says `fillStopped: true`. Rewording a prompt into the exact text of another tracked prompt answers `409 conflict`.
 
 `add_prompt` takes 3 to 500 characters and is safe to retry: a text the project already tracks answers `200` with `existing: true`. Setup (and agent connect) asks for 8 to 300 characters and at most 15 topics.
 

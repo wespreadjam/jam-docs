@@ -47,8 +47,16 @@ Microsoft Copilot (and Claude, as an add-on) answer the questions buyers ask, an
   a scan runs. Do not start another; check back after `expectedMinutes`.
 - Send `Idempotency-Key` on writes you might retry.
 - On an error, read `code` and `error`; `details` says which field and what is accepted.
-  `429`: wait `Retry-After` seconds. `402 plan_inactive`: the plan ended, tell the human to
-  resume it in the dashboard. `402 insufficient_credits`: tell the human.
+  `429`: wait `Retry-After` seconds (over MCP, `retryAfterSeconds`). `402 plan_inactive`: the
+  plan ended, tell the human to resume it in the dashboard. `402 insufficient_credits`: tell
+  the human. `402 trial_limit`: the free trial does not include this; tell the human what
+  `trial` says, and that the owner can start the plan now at `resolveUrl` or wait for
+  `trial.trialEndsAt`. `409 setup_in_progress`: the project is still being set up; wait
+  `Retry-After` and retry.
+- Changing many prompts (pause, resume, retopic, remove): one `edit_prompts_bulk` call per
+  100, not one call per prompt. Writes are limited to 2 a second.
+- A `404` on a guessed path names the route to use. Project data is never nested under
+  `/v1/projects/{id}/...`: pass `projectId` or `X-Jam-Project`.
 - Several sites? Pass `projectId` to the tool (or send `X-Jam-Project: <projectId>`);
   otherwise the newest project is used.
 - Lists are paged: when `pageInfo.hasNextPage` is true, call again with

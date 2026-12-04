@@ -38,7 +38,13 @@ Then it reports the work with `complete_action` and the URL of what changed. Jam
 
 ## Manage what is tracked
 
-Add, reword, pause, replace or remove prompts (`add_prompt`, `add_prompts_bulk`, `edit_prompt`, `pause_prompt`, `replace_prompt`, `remove_prompt`), ask Jam for more (`suggest_prompts`), and edit the brand and competitors (`update_brand`, `add_brand_competitors`, `remove_brand_competitor`).
+Add, reword, retopic, pause, replace or remove prompts (`add_prompt`, `add_prompts_bulk`, `edit_prompt`, `pause_prompt`, `replace_prompt`, `remove_prompt`), or up to 100 at once with `edit_prompts_bulk`. Ask Jam for more (`suggest_prompts`) and stop it (`cancel_prompt_suggestion`). See [Prompts](/tracking/prompts).
+
+Edit the brand: positioning, the brand name and look-alike products (`update_brand`), the pinned competitors (`list_brand_competitors`, `add_brand_competitors`, `pin_competitors`, `remove_brand_competitor` to unpin one, `unpin_competitors`) and a competitor's domain or other names (`update_brand_competitor`). See [Brand and competitors](/get-started/concepts#brand-and-competitors).
+
+## Plan and billing
+
+`get_billing` says what the plan includes, whether this key can change billing, and the dashboard links a person uses to pay or change the plan; the agent hands those links over, it never pays. During a free trial, `402 trial_limit` means the trial does not include the request; tell the human what `trial` says. An owner (or an admin of all the owner's workspaces) can split the plan's prompts across their workspaces with `set_billing_allocations`. See [Plans and credits](/billing/plans-and-credits).
 
 ## Get told when things happen
 

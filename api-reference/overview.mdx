@@ -3,7 +3,7 @@ title: "API overview"
 description: "Authenticate with a workspace API key and call the Jam REST API over HTTPS. Every endpoint is also an MCP tool."
 ---
 
-The Jam REST API exposes everything the dashboard does: visibility, answers, prompts, brand, research, the Plan, content, delivery, credits, billing and webhooks. Every endpoint is listed under **Endpoints** in this section, built from the live [OpenAPI spec](https://api.spreadjam.com/openapi.json), so it matches what the API serves. Try requests in the browser in the [API playground](https://www.spreadjam.com/api-playground).
+The Jam REST API exposes everything the dashboard does: visibility, answers, prompts, brand, research, the Plan, content, delivery, credits, billing and webhooks. Every endpoint is listed under **Endpoints** in this section, built from the live [OpenAPI spec](https://api.spreadjam.com/openapi.json) (also served at `https://api.spreadjam.com/v1/openapi.json`, no key needed), so it matches what the API serves. Try requests in the browser in the [API playground](https://www.spreadjam.com/api-playground).
 
 ## Base URL and auth
 
@@ -17,7 +17,7 @@ Send your key as a bearer token on every request:
 Authorization: Bearer sk_...
 ```
 
-Create a key in **Settings**, **Developer**, **Create API key**. It is shown once. Keys look like `sk_` followed by 64 hex characters and reach the workspace's real data; there are no test keys. A key acts with its creator's role, and revoking it takes effect immediately. An agent can also get a key for its human with [agent connect](/onboard-with-your-agent/agent-connect).
+Create a key in **Settings**, **Developer**, **Create API key**. It is shown once. Keys look like `sk_` followed by 64 hex characters and reach the workspace's real data; there are no test keys. A key acts with its creator's role, and revoking it takes effect immediately. If its creator leaves the workspace, the key stops working. `GET /v1/api-keys` lists the workspace's keys (never the secret). A key cannot create keys, and can revoke only itself (`DELETE /v1/api-keys/{keyId}` with its own id); a person manages the others in **Settings**, **Developer**. An agent can also get a key for its human with [agent connect](/onboard-with-your-agent/agent-connect).
 
 A missing or invalid key returns `401`. Every error uses one body with a stable `code` and a `requestId`: see [Errors and limits](/api-reference/errors).
 
@@ -38,7 +38,7 @@ Always send `limit` to `/v1/prompts`: without it the response also carries the o
 
 ## Projects
 
-A project is one website Jam tracks. Project routes act on the newest active project unless you send `X-Jam-Project: <projectId>` (ids from `GET /v1/projects`). Routes for one item by id (`/v1/actions/{actionId}`, `/v1/content/{contentId}`, ...) act on that item wherever it lives in the workspace.
+A project is one website Jam tracks. Project routes act on the newest active project unless you send `X-Jam-Project: <projectId>` (ids from `GET /v1/projects`; `GET /v1/projects/{projectId}` gives one project's setup state, scans, platforms, cadence and prompt capacity). A project's data is not nested under its path: `/v1/projects/{id}/prompts` is not a route, `GET /v1/prompts` with the header is. Routes for one item by id (`/v1/actions/{actionId}`, `/v1/content/{contentId}`, ...) act on that item wherever it lives in the workspace.
 
 ## Lists and pages
 
@@ -54,7 +54,8 @@ When `hasNextPage` is true, send `nextCursor` back as `cursor` with the same fil
 
 - Send `Idempotency-Key` on writes you might retry.
 - Work that hands off to Jam answers `202`; read the result back from the resource it names.
-- Writes need an active plan. When a plan ends, writes answer `402 plan_inactive`; see [Plans and credits](/billing/plans-and-credits).
+- Writes need an active plan. When a plan ends, writes answer `402 plan_inactive`; during a free trial, going past what the trial includes answers `402 trial_limit`. See [Plans and credits](/billing/plans-and-credits).
+- A wrong path answers `404` naming the route you probably meant. See [Errors and limits](/api-reference/errors#wrong-paths-and-dates).
 
 ## Use it from an agent
 

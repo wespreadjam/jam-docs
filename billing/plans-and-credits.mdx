@@ -20,6 +20,23 @@ Send `promptCapacity`, `cadence`, `platforms` or `workCredits` to `get_pricing` 
 
 An account that has never had a Jam subscription gets a 14-day free trial. Checkout asks for a card, and the first charge is at the end of the trial. An account that had a subscription before is charged at checkout.
 
+The trial runs on a smaller plan than the one bought, and switches to the plan bought when its first invoice is paid:
+
+| Limit | During the trial |
+| --- | --- |
+| Prompts | The plan's capacity, up to 200 on a daily cadence or 400 on every other day or weekly. |
+| Work credits | The plan's allowance, up to 1,000. |
+| Platforms | Every platform the plan has except Claude. A plan whose only platform is Claude cannot start a trial. |
+| Scans on request | One per scan interval: every 2 days on an every-other-day plan, every 7 on a weekly plan. On a daily plan, once a day as usual. |
+
+`GET /v1/me` and `GET /v1/billing` show the plan in force in `plan`, and the plan bought in `plan.purchased` (`null` when they are the same). Going past a trial limit answers `402 trial_limit`; its `trial` field says which limit, when the trial ends, and both plans. Scheduled scans keep running on the plan's cadence.
+
+To lift the limits before the trial ends, the owner starts the plan now: `GET /v1/billing` returns the page as `links.startPlanNow` (and `resolveUrl` on the `402`). It charges the first invoice that day. An agent cannot do this itself.
+
+Cancelling in the first 72 hours ends the trial at once; the workspace becomes read only and `plan.lapseCause` is `trial_cancelled`. A later cancellation runs to the trial's end.
+
+A trial started before these limits were introduced, in early December 2026, keeps the plan bought.
+
 ## What credits buy
 
 Scans are covered by the plan and use no credits. Work Jam does for you spends credits from the monthly allowance:
@@ -44,4 +61,29 @@ When the first research run finishes, Jam drafts up to three of the top new page
 
 The workspace becomes read only: reads keep working, and writes answer `402 plan_inactive` until the plan is resumed. Every `402` carries `resolveUrl`, the dashboard page where a person fixes it.
 
-`get_billing` returns the plan state, whether the key's owner can manage billing (`canManage`, workspace owners only), and links to manage billing, resume the plan, buy credits and change the plan. The API never charges a card or opens a checkout itself: a person does that on those pages.
+`get_billing` returns the plan state, whether the key's creator can manage billing (`canManage`), links to manage billing, resume the plan, buy credits and change the plan, and `nextStep`, a sentence saying what to do. The API never charges a card or opens a checkout itself: a person does that on those pages.
+
+`canManage` is true for the workspace owner, and for an admin of every workspace the owner has. Anyone else is told to ask the owner.
+
+## Splitting a plan across workspaces
+
+One plan can share its prompts among the workspaces its owner owns: for example 100 to one and 400 to another on a 500-prompt plan. There is no charge and the plan's total does not change. Each workspace's `plan.promptCapacity` is its share; `plan.planPromptCapacity` is the total.
+
+For a key that can manage billing while the plan is live, `get_billing` adds `allocations` (each workspace with `promptCapacity`, `trackedPrompts` and `isHome`) and the `assignedPromptCapacity` and `unassignedPromptCapacity` totals. Other keys get no list.
+
+Change the split with `set_billing_allocations` (`PUT /v1/billing/allocations`):
+
+```json
+{ "allocations": [
+  { "workspaceId": "4d2a...", "promptCapacity": 100 },
+  { "workspaceId": "9b7e...", "promptCapacity": 400 }
+] }
+```
+
+- A workspace you leave out keeps its share.
+- Shares are 0 or at least 10, in steps of 10, and add up to at most the plan's total. The workspace the plan was bought in (`isHome`) keeps at least 10. A share that breaks a rule answers `422` with a `reason` (`step`, `duplicate`, `over_total`, `home_required`, `keep_over_capacity`).
+- A workspace given fewer slots than it tracks would lose prompts, so the answer is `409 allocation_needs_choice` listing each one, and nothing changes. Send again with `keep`, a map from workspace id to the prompt ids it keeps, or `overflow: "archive_lowest_priority"`. Prompts that do not fit are archived, with their history.
+- `POST /v1/billing/allocations/preview` takes the same body and says what would happen without changing anything (REST only).
+- Send `Idempotency-Key`. Another billing change in progress answers `409 conflict` with `reason` `busy` and `Retry-After`.
+
+A split changes no access: a key still reads only its own workspace.

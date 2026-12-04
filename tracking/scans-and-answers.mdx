@@ -7,7 +7,15 @@ description: "How a visibility scan runs, how to follow its progress, and what J
 
 A scan (a visibility run) asks every tracked prompt on every platform your plan covers. Scans run on your plan's cadence and use no credits.
 
-To scan now, use the dashboard or `create_visibility_run` (`POST /v1/visibility-runs`). It answers `202` with a `runId` and `expectedMinutes`, or `409` while a scan is already running: wait for that one instead of starting another.
+To scan now, use the dashboard or `create_visibility_run` (`POST /v1/visibility-runs`). It answers `202` with a `runId` and `expectedMinutes`. A `409 conflict` carries `Retry-After` and a `reason`:
+
+| `reason` | Meaning |
+| --- | --- |
+| `already_running` | A scan is running; the message names it. Wait for it instead of starting another. |
+| `already_measured_today` | The project was already scanned today (UTC). `Retry-After` is the time to the next day. |
+| `not_queued` | The scan could not be queued just now. Retry after 10 seconds. |
+
+During a free trial on an every-other-day or weekly cadence, a scan on request is allowed once per interval; sooner answers `402 trial_limit` with `Retry-After` and `context.availableAt`.
 
 A run fills in as Jam queues its questions, so `answers.total` grows during the first minutes. Read progress against `expectedTotal`, the prompt and platform pairs the run will ask, which is known up front; `queuing` stays `true` until every question is queued. Follow a run with `get_visibility_run`, and list past runs with `list_visibility_runs`.
 

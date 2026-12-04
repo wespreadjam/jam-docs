@@ -13,7 +13,7 @@ A remote MCP server over Streamable HTTP. It is stateless: each request stands a
 
 There is one tool per REST route, named by its operation id: `get_me`, `get_analytics_overview`, `list_prompts`, `list_actions`, `get_action`, `create_research_request`, `publish_content` and so on. A tool's input is the route's path and query parameters and JSON body, merged. Each tool call runs the REST route with your credentials, so validation, plan checks, rate limits and error bodies are exactly the REST ones. The full descriptions are in the [endpoint reference](/api-reference/overview) and the [OpenAPI spec](https://api.spreadjam.com/openapi.json).
 
-A few routes are not tools, because a connected agent can never use them: `create_api_key`, the key-less `start_agent_connect` and `get_agent_connect`, and `complete_action_with_token`.
+A few routes are not tools, because a connected agent can never use them: `create_api_key`, the key-less `start_agent_connect` and `get_agent_connect`, and `complete_action_with_token`. `preview_billing_allocations` is left out to keep the tool list small: `set_billing_allocations` changes nothing and answers `409 allocation_needs_choice` with the same preview when a split would archive prompts.
 
 The server also sends instructions your client shows its model: a good order of work, starting with `get_me`. See [What your agent can do](/onboard-with-your-agent/what-your-agent-can-do).
 
@@ -31,7 +31,7 @@ A request without a usable token answers `401` with `WWW-Authenticate: Bearer re
 | Hint                    | Set on                                                                                                                                                                           |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `readOnlyHint: true`    | Every read (`GET`).                                                                                                                                                              |
-| `destructiveHint: true` | Tools that spend credits, publish, or delete. A tool that spends credits starts its description with the cost, for example "Costs 500 credits (the first research run is free)." |
+| `destructiveHint: true` | Tools that spend credits, publish, delete, or archive prompts (`set_billing_allocations`). A tool that spends credits starts its description with the cost, for example "Costs 500 credits (the first research run is free)." `restore_action` and `restore_opportunity` undo a dismissal and are not destructive. |
 | `idempotentHint: true`  | Reads, `PUT` and `PATCH`, and a few safe `POST`s (`add_prompt`, `pause_prompt`, `start_action`, `dismiss_action`, `dismiss_opportunity`).                                        |
 
 `openWorldHint` is `false` on every tool.
@@ -42,7 +42,7 @@ Tools under a project route take an optional `projectId` (an id from `list_proje
 
 ## Errors
 
-A failed call comes back as a tool result with `isError: true` and the REST error body as its text. A tool called without a required path argument (for example `get_action` with no `actionId`) answers `invalid_request` before any request is made. See [Errors and limits](/api-reference/errors).
+A failed call comes back as a tool result with `isError: true` and the REST error body as its text. When the REST answer had a `Retry-After` header, the body adds `retryAfterSeconds` and `error` says how long to wait, because clients do not show headers to the model. A tool called without a required path argument (for example `get_action` with no `actionId`) answers `invalid_request` before any request is made. See [Errors and limits](/api-reference/errors).
 
 ## Searching these docs
 
