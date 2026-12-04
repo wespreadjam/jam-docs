@@ -44,6 +44,10 @@ Add, reword, pause, replace or remove prompts (`add_prompt`, `add_prompts_bulk`,
 
 Send Jam's notifications to your own URL with `create_webhook`, and choose which ones with `update_notification_rule`. See [Webhooks](/api-reference/webhooks).
 
+## Ask the Jam team for help
+
+When something keeps failing, or you want a person, your agent can open a support request with `create_support_request`, passing the failing calls' `requestId` values. Someone on the Jam team answers, usually within a few hours. `get_support_request` reads the answer and `reply_to_support_request` continues the conversation. It works on a lapsed plan too. See [Support](/get-started/support).
+
 ## How tools are marked
 
 - Reads are `readOnlyHint: true`.

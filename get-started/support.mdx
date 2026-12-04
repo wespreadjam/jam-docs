@@ -1,0 +1,63 @@
+---
+title: "Support"
+description: "Reach the Jam team from any page of the dashboard, from Jam chat, or from your agent over MCP and the API. A person answers, usually within a few hours."
+---
+
+Every support request is a conversation with the Jam team. A person reads it and answers in the same conversation, usually within a few hours. Only you see your requests; others in your workspace do not.
+
+## From the dashboard
+
+Click **Support chat** in the top bar on any page. A green dot next to it means someone on the Jam team is online right now.
+
+- Choose what it is about (**Question**, **Something broke**, **Billing** or **Idea**) and describe what happened.
+- Drop, paste or attach screenshots, up to three per message, 5 MB each.
+- Messages support Markdown, including code blocks.
+- Replies appear in the conversation as soon as the team sends them. Hover a message, or right-click it, to react, reply to it or copy it.
+
+Jam includes the page you were on and your workspace, so the team can look straight away. All your requests are also on the **Support** page.
+
+If you have not read a reply after a few minutes, Jam emails it to you. Replies also appear in your notifications.
+
+## From Jam chat
+
+Ask Jam to contact the team, for example "tell the Jam team publishing keeps failing". Jam shows you the exact message first and sends it only when you approve. The team sees the conversation it came from, and the reply comes back in **Support chat**.
+
+## From your agent
+
+An agent connected over [MCP](/api-reference/mcp) or the [API](/api-reference/overview) can open and follow requests for you. A request belongs to the person the agent acts for: the owner of the API key, or whoever signed in over OAuth. It appears in their **Support chat** too, and they are emailed when the team replies.
+
+| Tool                       | API                                       | What it does                                                     |
+| -------------------------- | ----------------------------------------- | ---------------------------------------------------------------- |
+| `create_support_request`   | `POST /v1/support/requests`               | Send a question, a bug or a failure to the Jam team              |
+| `list_support_requests`    | `GET /v1/support/requests`                | Your requests, with `unread` when the team has replied           |
+| `get_support_request`      | `GET /v1/support/requests/{id}`           | One request and its whole conversation; reading it marks it read |
+| `reply_to_support_request` | `POST /v1/support/requests/{id}/messages` | Add to the conversation                                          |
+
+Send `category` (`question`, `bug`, `billing` or `idea`) and `message`. When calls failed, pass their `X-Request-Id` values as `relatedRequestIds`, so the team can find them.
+
+```bash
+curl https://api.spreadjam.com/v1/support/requests \
+  -H "Authorization: Bearer $JAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "category": "bug",
+    "message": "Publishing to GitHub fails with 403 since this morning.",
+    "relatedRequestIds": ["0d6f3c52-8a1e-4f0b-9c7d-2b4e6a1f9e30"]
+  }'
+```
+
+The response includes `next`, a sentence your agent can pass on to you about what happens now.
+
+Support requests work on a lapsed plan too. You can open up to 10 requests and send up to 60 messages an hour. Each message is at most 5,000 characters.
+
+## Request status
+
+| Status                  | Meaning                                       |
+| ----------------------- | --------------------------------------------- |
+| Waiting on the Jam team | The team has not answered your latest message |
+| The Jam team replied    | There is an answer for you                    |
+| Resolved                | The team closed it. Write again to reopen it  |
+
+## Without an account
+
+If you cannot sign in, or have a payment problem, email jia@spreadjam.com or mal@spreadjam.com.

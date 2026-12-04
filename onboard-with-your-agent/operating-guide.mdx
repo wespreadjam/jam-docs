@@ -56,7 +56,9 @@ Microsoft Copilot (and Claude, as an add-on) answer the questions buyers ask, an
 - Tools marked `destructiveHint` spend credits, publish or delete; their description says
   the cost. Ask first.
 - `402`: open `resolveUrl` with the human, or read `get_billing` for the links.
-- Quote `requestId` when you report a problem to support.
+- Something keeps failing, or the human wants a person? `create_support_request` with what
+  happened and the failing `requestId` values in `relatedRequestIds`. Read the answer with
+  `get_support_request`; it usually comes within a few hours.
 ````
 
 ## Why this order

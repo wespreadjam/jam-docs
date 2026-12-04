@@ -49,7 +49,7 @@ Over MCP, an error comes back as a tool result with `isError: true` and this bod
 | <a id="rate_limited" />`rate_limited` | 429 | Wait `Retry-After` seconds, then retry. |
 | <a id="too_many_concurrent" />`too_many_concurrent` | 429 | Too many slow reads in flight, for this key or across the API. Wait `Retry-After` seconds, then retry. |
 | <a id="upstream_failed" />`upstream_failed` | 502 | A downstream system did not take the work; nothing was written. Retry later. |
-| <a id="internal_error" />`internal_error` | 500 | Unexpected. Retry once, then email support with the `requestId`. |
+| <a id="internal_error" />`internal_error` | 500 | Unexpected. Retry once, then open a support request with the `requestId`. |
 
 ## Rate limits
 
@@ -81,4 +81,6 @@ Treat it as protection against double submits, not a permanent record: a replay 
 
 ## Support
 
-Email jia@spreadjam.com or mal@spreadjam.com with the `requestId`.
+Call `create_support_request` (`POST /v1/support/requests`) with what happened and the failing calls' `requestId` values in `relatedRequestIds`. A person on the Jam team answers, usually within a few hours; read the answer with `get_support_request`. It works on a lapsed plan too. See [Support](/get-started/support).
+
+If you cannot reach the API at all, email jia@spreadjam.com or mal@spreadjam.com with the `requestId`.

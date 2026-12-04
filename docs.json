@@ -54,7 +54,8 @@
         "pages": [
           "index",
           "get-started/quickstart",
-          "get-started/concepts"
+          "get-started/concepts",
+          "get-started/support"
         ]
       },
       {
