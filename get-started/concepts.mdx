@@ -56,7 +56,7 @@ Jam measures every competitor research finds. The ones you pin lead the dashboar
 | Do | Route |
 | --- | --- |
 | See the pinned list and every competitor measured | `GET /v1/brand/competitors` |
-| Pin exactly these names | `PUT /v1/brand/competitors` (replaces the pinned list; names it drops stay measured) |
+| Pin exactly these names | `PUT /v1/brand/competitors` (replaces the pinned list in one call; every name it drops, found by research or added by you, stays measured and keeps its domain and other names) |
 | Pin more, keeping those pinned | `POST /v1/brand/competitors` (each a name or `{ name, domain?, aliases? }`) |
 | Unpin one (it stays measured) | `DELETE /v1/brand/competitors/{name}` |
 | Unpin all (the list stays measured) | `DELETE /v1/brand/competitors` |

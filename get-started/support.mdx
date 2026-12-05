@@ -33,7 +33,7 @@ An agent connected over [MCP](/api-reference/mcp) or the [API](/api-reference/ov
 | `get_support_request`      | `GET /v1/support/requests/{id}`           | One request and its whole conversation; reading it marks it read |
 | `reply_to_support_request` | `POST /v1/support/requests/{id}/messages` | Add to the conversation                                          |
 
-Send `category` (`question`, `bug`, `billing` or `idea`) and `message`. When calls failed, pass their `X-Request-Id` values as `relatedRequestIds`, so the team can find them.
+Send `category` (`question`, `bug`, `billing` or `idea`) and `message`. When calls failed, pass their `requestId` values (from the error body, the same as the `X-Request-Id` header) as `relatedRequestIds`, so the team can find them.
 
 ```bash
 curl https://api.spreadjam.com/v1/support/requests \

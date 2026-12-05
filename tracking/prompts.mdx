@@ -7,7 +7,7 @@ A prompt is a question a buyer asks an AI assistant, like "best invoicing tool f
 
 ## Prompt capacity
 
-Your plan sets how many prompts you can track, from 50 to 1,000 in steps of 50. `get_prompt_cap` returns `cap` and `activeCount`, the slots in use; the room left is `cap` minus `activeCount`. A paused prompt keeps its slot and is counted in `activeCount`; a removed one frees it.
+Your plan sets how many prompts you can track, from 50 to 1,000 in steps of 50. `get_prompt_cap` returns `cap` and `activeCount`, the slots in use; the room left is `cap` minus `activeCount`. A paused prompt keeps its slot and is counted in `activeCount`; a removed one frees it. In `list_prompts`, `counts.tracked` also includes paused prompts (`counts.paused` is the part of it that is paused).
 
 Adding past the cap is refused with `409`, `reason` `prompt_cap_reached`, and `context` `{ activeCount, cap, room, requested }`. A bulk add is checked once over the whole batch: if it does not fit, nothing is added. During a free trial that tracks fewer prompts than the plan bought, the refusal is `402 trial_limit` instead (see [Plans and credits](/billing/plans-and-credits#free-trial)).
 
@@ -15,7 +15,7 @@ If a plan is split across several workspaces, each workspace's cap is its share.
 
 ## Topics and personas
 
-Every prompt has a `topic` (prompts without one go under "General") and a `persona`. The API also accepts `control`, an older spelling of `branded`.
+Every prompt has a `topic` and a `persona`. A prompt added over the API without a topic has `topic: null` (setup and agent connect file theirs under "General"). The API also accepts `control`, an older spelling of `branded`.
 
 | Persona      | Who asks it                                              |
 | ------------ | -------------------------------------------------------- |
