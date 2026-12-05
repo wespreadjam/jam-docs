@@ -7,7 +7,17 @@ description: "The Jam MCP server at https://api.spreadjam.com/mcp: one tool per 
 https://api.spreadjam.com/mcp
 ```
 
-A remote MCP server over Streamable HTTP. It is stateless: each request stands alone, and `GET` and `DELETE` on the endpoint answer `405`.
+A remote MCP server over Streamable HTTP. It is stateless: each request stands alone, and `GET` and `DELETE` on the endpoint answer `405`. MCP clients handle the protocol for you. To call it by hand, `POST` JSON-RPC with `Accept: application/json, text/event-stream` (without both, the server answers `406`); no `initialize` call is needed first:
+
+```bash
+curl -sS https://api.spreadjam.com/mcp \
+  -H "Authorization: Bearer $JAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_me","arguments":{}}}'
+```
+
+The result's `content[0].text` is the REST response body.
 
 ## Tools
 

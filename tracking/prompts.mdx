@@ -29,7 +29,7 @@ Persona and intent are set when a prompt is added and never change: to change th
 
 ## Scored and unscored
 
-A prompt that names your brand (by name, alias, domain or domain label) or names a tracked competitor is tracked and its answers are kept, but it does not count toward visibility, mentions or citation share. Each prompt says so: `branded` is true when it names any tracked brand, yours or a competitor's; `scored` is false for those; `unscoredReason` is `names_your_brand` or `names_a_competitor`. These fields are on `list_prompts`, `get_prompt` and each result of `add_prompts_bulk`, so you know straight away which new prompts will count.
+A prompt that names your brand (by name, alias, domain or domain label) or names a tracked competitor is tracked and its answers are kept, but it does not count toward visibility, mentions or citation share. Each prompt says so: `branded` is true when it names any tracked brand, yours or a competitor's; `scored` is false for those; `unscoredReason` is `names_your_brand` or `names_a_competitor`. These fields are on `list_prompts`, `get_prompt` and each result of `add_prompts_bulk` (whose results come back in the order you sent the prompts), so you know straight away which new prompts will count.
 
 ## Change what is tracked
 
@@ -47,7 +47,7 @@ Edit prompts on the dashboard's prompts page, or over the API and MCP:
 | Ask Jam for more | `suggest_prompts`, then `get_prompt_suggestion` for progress |
 | Stop Jam's suggestions | `cancel_prompt_suggestion` |
 
-For many changes, use `edit_prompts_bulk` (`PUT /v1/prompts`) rather than one call per prompt: writes are limited to 2 a second. Each item sends its `id` with `text`, `topic`, `paused` (`true` or `false`), or `remove: true` alone. A prompt's state is in `status` (`active`, `paused`, ...), not in a `paused` field. The call is atomic: one bad item and nothing changes.
+For many changes, use `edit_prompts_bulk` (`PUT /v1/prompts`) rather than one call per prompt: writes are limited to 2 a second. Each item sends its `id` with `text`, `topic`, `paused` (`true` or `false`), or `remove: true` alone; a removed prompt then reads `status: "archived"` (history kept). A prompt's state is in `status` (`active`, `paused`, ...), not in a `paused` field. The call is atomic: one bad item and nothing changes.
 
 ```json
 { "prompts": [

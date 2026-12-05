@@ -79,7 +79,7 @@ Limits are per API key.
 | Reads (`GET`, `HEAD`) | 10 per second | 30 |
 | Writes (`POST`, `PUT`, `PATCH`, `DELETE`) | 2 per second | 10 |
 
-Every response with a key carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (seconds until the bucket is full). Over the limit you get `429 rate_limited` with `Retry-After` in seconds.
+Every response with a key carries `X-RateLimit-Limit` (the burst size: 30 for reads, 10 for writes), `X-RateLimit-Remaining` and `X-RateLimit-Reset` (seconds until the bucket is full). Over the limit you get `429 rate_limited` with `Retry-After` in seconds.
 
 At most 4 of these slow reads run at once per key: `GET /v1/analytics/overview`, `/v1/analytics/prompts`, `/v1/analytics/metrics`, `/v1/keywords` and `/v1/opportunities/{id}/brief`. The fifth gets `429 too_many_concurrent` with `Retry-After: 2`.
 
