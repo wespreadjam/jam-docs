@@ -48,6 +48,8 @@ curl https://api.spreadjam.com/v1/support/requests \
 
 The response includes `next`, a sentence your agent can pass on to you about what happens now.
 
+Each message in `get_support_request` has `replyTo` (the earlier message it answers, or `null`) and `reactions` (emoji from you and the team, with who reacted). To answer one message in particular, send its `id` as `replyToId` with `reply_to_support_request`; the team sees it quoted.
+
 Support requests work on a lapsed plan too. You can open up to 10 requests and send up to 60 messages an hour. Each message is at most 5,000 characters.
 
 ## Request status

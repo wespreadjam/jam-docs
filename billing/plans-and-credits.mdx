@@ -63,7 +63,7 @@ The workspace becomes read only: reads keep working, and writes answer `402 plan
 
 `get_billing` returns the plan state, whether the key's creator can manage billing (`canManage`), links to manage billing, resume the plan, buy credits and change the plan, and `nextStep`, a sentence saying what to do. The API never charges a card or opens a checkout itself: a person does that on those pages.
 
-`canManage` is true for the workspace owner, and for an admin of every workspace the owner has. Anyone else is told to ask the owner.
+`canManage` is true for the workspace owner, and for an admin of every workspace the owner has. Anyone else is told to ask the owner. `get_prompt_cap` answers the same `plan.canManage`.
 
 ## Splitting a plan across workspaces
 

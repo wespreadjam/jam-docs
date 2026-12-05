@@ -5,7 +5,7 @@ description: "The nouns of Jam: workspaces, projects, prompts, scans, answers, t
 
 ## Workspace and key
 
-An API key belongs to one workspace. Possession of the key is access to that workspace: everything the key reads or changes is scoped to it. `GET /v1/me` names the workspace and the person who created the key.
+An API key belongs to one workspace. Possession of the key is access to that workspace: everything the key reads or changes is scoped to it. `GET /v1/me` names the workspace (`workspaceId` and `workspaceName`) and the person who created the key.
 
 A key acts with its creator's current role in the workspace. A member's key can do what a member can do in the dashboard; managing billing needs the owner, or an admin of every workspace the owner has. If the creator leaves the workspace, their keys stop working. A key cannot create other keys, and can revoke only itself.
 
@@ -63,6 +63,8 @@ Jam measures every competitor research finds. The ones you pin lead the dashboar
 | Set a competitor's domain or other names | `PATCH /v1/brand/competitors/{name}` |
 
 `POST` on a list that is not pinned yet also pins every name on the list that research did not find (names you or setup entered), so the pinned set can be larger than what you sent. To pin exactly the names you mean, use `PUT`. Read `pinned` on each `roster` entry of `GET /v1/brand/competitors` to see the result.
+
+Every competitor edit answers `listPinned` (whether the list is pinned now) and the full `roster`. A competitor takes up to 8 other names.
 
 A domain or other names are matched in answers from the next scan on, and on a researched project in answers from the last 90 days. `{name}` is case-insensitive and URL-encoded; an alias or domain works too.
 

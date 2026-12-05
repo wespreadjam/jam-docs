@@ -7,7 +7,7 @@ A prompt is a question a buyer asks an AI assistant, like "best invoicing tool f
 
 ## Prompt capacity
 
-Your plan sets how many prompts you can track, from 50 to 1,000 in steps of 50. `get_prompt_cap` returns `cap` and `activeCount`, the slots in use; the room left is `cap` minus `activeCount`. A paused prompt keeps its slot and is counted in `activeCount`; a removed one frees it. In `list_prompts`, `counts.tracked` also includes paused prompts (`counts.paused` is the part of it that is paused).
+Your plan sets how many prompts you can track, from 50 to 1,000 in steps of 50. `get_prompt_cap` returns `cap`, `activeCount` (the slots in use) and `room` (what is left; `null` when the cap is unlimited). A paused prompt keeps its slot and is counted in `activeCount`; a removed one frees it. In `list_prompts`, `counts.tracked` also includes paused prompts (`counts.paused` is the part of it that is paused).
 
 Adding past the cap is refused with `409`, `reason` `prompt_cap_reached`, and `context` `{ activeCount, cap, room, requested }`. A bulk add is checked once over the whole batch: if it does not fit, nothing is added. During a free trial that tracks fewer prompts than the plan bought, the refusal is `402 trial_limit` instead (see [Plans and credits](/billing/plans-and-credits#free-trial)).
 
@@ -29,7 +29,7 @@ Persona and intent are set when a prompt is added and never change: to change th
 
 ## Scored and unscored
 
-A prompt that names your brand (by name, alias, domain or domain label) or names a tracked competitor is tracked and its answers are kept, but it does not count toward visibility, mentions or citation share. Each prompt says so: `branded` is true when it names any tracked brand, yours or a competitor's; `scored` is false for those; `unscoredReason` is `names_your_brand` or `names_a_competitor`. These fields are on `list_prompts` and `get_prompt`; the bulk add's answer has only each prompt's id, so read them back with `list_prompts`.
+A prompt that names your brand (by name, alias, domain or domain label) or names a tracked competitor is tracked and its answers are kept, but it does not count toward visibility, mentions or citation share. Each prompt says so: `branded` is true when it names any tracked brand, yours or a competitor's; `scored` is false for those; `unscoredReason` is `names_your_brand` or `names_a_competitor`. These fields are on `list_prompts`, `get_prompt` and each result of `add_prompts_bulk`, so you know straight away which new prompts will count.
 
 ## Change what is tracked
 
