@@ -58,7 +58,7 @@ Microsoft Copilot (and Claude, as an add-on) answer the questions buyers ask, an
 - A `404` on a guessed path names the route to use. Project data is never nested under
   `/v1/projects/{id}/...`: pass `projectId` or `X-Jam-Project`.
 - Several sites? Pass `projectId` to the tool (or send `X-Jam-Project: <projectId>`);
-  otherwise the newest project is used.
+  otherwise the newest active project is used.
 - Lists are paged: when `pageInfo.hasNextPage` is true, call again with
   `cursor: pageInfo.nextCursor` and the same filters. `totalCount` is the full size.
 - Tools marked `destructiveHint` spend credits, publish or delete; their description says

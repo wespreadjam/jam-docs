@@ -48,7 +48,7 @@ A request without a usable token answers `401` with `WWW-Authenticate: Bearer re
 
 ## Projects
 
-Tools under a project route take an optional `projectId` (an id from `list_projects`), sent for that one call. To pin a whole connection to one project, send `X-Jam-Project: <projectId>` with it. The argument wins. Without either, tools act on the newest project.
+Tools under a project route take an optional `projectId` (an id from `list_projects`), sent for that one call. To pin a whole connection to one project, send `X-Jam-Project: <projectId>` with it. The argument wins. Without either, tools act on the newest active project.
 
 ## Errors
 

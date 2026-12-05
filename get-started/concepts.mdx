@@ -64,7 +64,7 @@ Jam measures every competitor research finds. The ones you pin lead the dashboar
 
 `POST` on a list that is not pinned yet also pins every name on the list that research did not find (names you or setup entered), so the pinned set can be larger than what you sent. To pin exactly the names you mean, use `PUT`. Read `pinned` on each `roster` entry of `GET /v1/brand/competitors` to see the result.
 
-Every competitor edit (`POST`, `PUT`, `PATCH`, `DELETE` of one name) answers `listPinned` (whether the list is pinned now) and the full `roster`. On those edits `pinned` means "this request rewrote the list"; on `GET /v1/brand/competitors`, `pinned` is the list's state. A competitor takes up to 8 other names.
+Every competitor edit (`POST`, `PUT`, `PATCH`, `DELETE` of one name) answers `listPinned` (whether the list is pinned now) and the full `roster`. On those edits `pinned` means "this request rewrote the list" and `changed` names what it pinned, unpinned or updated; on `GET /v1/brand/competitors`, `pinned` is the list's state. Rewriting the list sets `pinnedAt` to now; sending a list identical to the pinned one changes nothing. A competitor takes up to 8 other names.
 
 A domain or other names are matched in answers from the next scan on, and on a researched project in answers from the last 90 days. `{name}` is case-insensitive and URL-encoded; an alias or domain works too.
 

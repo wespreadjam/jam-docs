@@ -65,8 +65,8 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 
 export function verifyJamWebhook(secret, rawBody, headers) {
   const header = (name) => [headers[name]].flat()[0] ?? ''
-  const ts = Number(header('x-jam-timestamp'))
-  if (!Number.isFinite(ts) || Math.abs(Date.now() / 1000 - ts) > 300) return false
+  const ts = header('x-jam-timestamp') // sign the header text exactly as received
+  if (!/^\d+$/.test(ts) || Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false
   const expected = Buffer.from(
     'v1=' + createHmac('sha256', secret).update(`${ts}.${rawBody}`).digest('hex'),
   )
@@ -80,7 +80,8 @@ With Express, read the body with `express.raw({ type: 'application/json' })` and
 ## Delivery and retries
 
 - Answer with any `2xx` within 10 seconds. Anything else, including a redirect (redirects are not followed) or no answer in time, counts as failed.
-- A failed delivery is tried again up to two more times, a little later each time. A retry goes to every webhook of the workspace again, with the same `X-Jam-Delivery-Id` per webhook, so de-duplicate on that header.
+- A failed delivery is tried again up to two more times, a little later each time, all within an hour; remembering delivery ids for a day is plenty.
+- A retry is for the whole notification: every enabled webhook of the workspace gets it again, including one that already answered `2xx`. It carries the same `X-Jam-Delivery-Id` for each webhook, so de-duplicate on that header.
 - The secret does not change while the webhook exists. To rotate it, add a new webhook, switch your receiver to its secret, then delete the old one.
 
 The settings page has a **Test** button. Its delivery is signed the same way, with the title "Test Notification", empty `data` and no `X-Jam-Delivery-Id`.
