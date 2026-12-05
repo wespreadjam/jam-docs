@@ -69,7 +69,9 @@ The workspace becomes read only: reads keep working, and writes answer `402 plan
 
 One plan can share its prompts among the workspaces its owner owns: for example 100 to one and 400 to another on a 500-prompt plan. There is no charge and the plan's total does not change. Each workspace's `plan.promptCapacity` is its share; `plan.planPromptCapacity` is the total.
 
-For a key that can manage billing while the plan is live, `get_billing` adds `allocations` (each workspace with `promptCapacity`, `trackedPrompts` and `isHome`) and the `assignedPromptCapacity` and `unassignedPromptCapacity` totals. Other keys get no list.
+For a key that can manage billing while the plan is live, `get_billing` adds `allocations`, one entry for every workspace the owner owns, including ones with a share of 0 (`workspaceId`, `name`, `promptCapacity`, `trackedPrompts`, `isHome`), and the `assignedPromptCapacity` and `unassignedPromptCapacity` totals. Other keys get no list. A workspace the owner has not created yet cannot be given a share: a person creates it in the dashboard first.
+
+Who may split: anyone `canManage` is true for, the owner or an admin of every workspace the owner has.
 
 Change the split with `set_billing_allocations` (`PUT /v1/billing/allocations`):
 

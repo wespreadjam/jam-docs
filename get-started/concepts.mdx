@@ -56,11 +56,13 @@ Jam measures every competitor research finds. The ones you pin lead the dashboar
 | Do | Route |
 | --- | --- |
 | See the pinned list and every competitor measured | `GET /v1/brand/competitors` |
+| Pin exactly these names | `PUT /v1/brand/competitors` (replaces the pinned list; names it drops stay measured) |
 | Pin more, keeping those pinned | `POST /v1/brand/competitors` (each a name or `{ name, domain?, aliases? }`) |
-| Replace the pinned list | `PUT /v1/brand/competitors` |
 | Unpin one (it stays measured) | `DELETE /v1/brand/competitors/{name}` |
 | Unpin all (the list stays measured) | `DELETE /v1/brand/competitors` |
 | Set a competitor's domain or other names | `PATCH /v1/brand/competitors/{name}` |
+
+`POST` on a list that is not pinned yet also pins every name on the list that research did not find (names you or setup entered), so the pinned set can be larger than what you sent. To pin exactly the names you mean, use `PUT`. Read `pinned` on each `roster` entry of `GET /v1/brand/competitors` to see the result.
 
 A domain or other names are matched in answers from the next scan on, and on a researched project in answers from the last 90 days. `{name}` is case-insensitive and URL-encoded; an alias or domain works too.
 

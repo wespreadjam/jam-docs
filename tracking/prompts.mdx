@@ -7,7 +7,7 @@ A prompt is a question a buyer asks an AI assistant, like "best invoicing tool f
 
 ## Prompt capacity
 
-Your plan sets how many prompts you can track, from 50 to 1,000 in steps of 50. `get_prompt_cap` shows the cap and how much room is left. A paused prompt keeps its slot; a removed one frees it.
+Your plan sets how many prompts you can track, from 50 to 1,000 in steps of 50. `get_prompt_cap` returns `cap` and `activeCount`, the slots in use; the room left is `cap` minus `activeCount`. A paused prompt keeps its slot and is counted in `activeCount`; a removed one frees it.
 
 Adding past the cap is refused with `409`, `reason` `prompt_cap_reached`, and `context` `{ activeCount, cap, room, requested }`. A bulk add is checked once over the whole batch: if it does not fit, nothing is added. During a free trial that tracks fewer prompts than the plan bought, the refusal is `402 trial_limit` instead (see [Plans and credits](/billing/plans-and-credits#free-trial)).
 
@@ -15,7 +15,7 @@ If a plan is split across several workspaces, each workspace's cap is its share.
 
 ## Topics and personas
 
-Every prompt has a `topic` (prompts without one go under "General") and a `persona`. The API also accepts `control`, which setup treats like `branded`.
+Every prompt has a `topic` (prompts without one go under "General") and a `persona`. The API also accepts `control`, an older spelling of `branded`.
 
 | Persona      | Who asks it                                              |
 | ------------ | -------------------------------------------------------- |
@@ -25,11 +25,11 @@ Every prompt has a `topic` (prompts without one go under "General") and a `perso
 | `competitor` | A question that names a competitor. Tracked, not scored. |
 | `branded`    | A question that names you. Tracked, not scored.          |
 
-Persona and intent are set when a prompt is added and never change: to change them, remove the prompt and add it again. The topic can change: `edit_prompt` with `topic` moves a prompt to another topic and keeps its history (`topic: null` clears it). `list_prompt_topics` lists the topics with their prompt counts.
+Persona and intent are set when a prompt is added and never change: to change them, remove the prompt and add it again. The topic can change: `edit_prompt` with `topic` moves a prompt to another topic and keeps its history (`topic: null` clears it). `list_prompt_topics` lists the topics with their prompt counts; the counts include paused prompts and leave out removed ones.
 
 ## Scored and unscored
 
-A prompt that names your brand (by name, alias, domain or domain label) or names a tracked competitor is tracked and its answers are kept, but it does not count toward visibility, mentions or citation share. Each prompt says so: `branded`, `scored`, and `unscoredReason` (`names_your_brand` or `names_a_competitor`).
+A prompt that names your brand (by name, alias, domain or domain label) or names a tracked competitor is tracked and its answers are kept, but it does not count toward visibility, mentions or citation share. Each prompt says so: `branded` is true when it names any tracked brand, yours or a competitor's; `scored` is false for those; `unscoredReason` is `names_your_brand` or `names_a_competitor`. These fields are on `list_prompts` and `get_prompt`; the bulk add's answer has only each prompt's id, so read them back with `list_prompts`.
 
 ## Change what is tracked
 
@@ -47,7 +47,7 @@ Edit prompts on the dashboard's prompts page, or over the API and MCP:
 | Ask Jam for more | `suggest_prompts`, then `get_prompt_suggestion` for progress |
 | Stop Jam's suggestions | `cancel_prompt_suggestion` |
 
-For many changes, use `edit_prompts_bulk` (`PUT /v1/prompts`) rather than one call per prompt: writes are limited to 2 a second. Each item sends its `id` with `text`, `topic`, `paused` (`true` or `false`), or `remove: true` alone. The call is atomic: one bad item and nothing changes.
+For many changes, use `edit_prompts_bulk` (`PUT /v1/prompts`) rather than one call per prompt: writes are limited to 2 a second. Each item sends its `id` with `text`, `topic`, `paused` (`true` or `false`), or `remove: true` alone. A prompt's state is in `status` (`active`, `paused`, ...), not in a `paused` field. The call is atomic: one bad item and nothing changes.
 
 ```json
 { "prompts": [
