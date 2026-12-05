@@ -29,7 +29,7 @@ Persona and intent are set when a prompt is added and never change: to change th
 
 ## Scored and unscored
 
-Whether a prompt is scored comes from its text, not its persona. A prompt that names your brand (by name, alias, domain or domain label) or names a tracked competitor is tracked and its answers are kept, but it does not count toward visibility, mentions or citation share. Each prompt says so: `branded` is true when it names any tracked brand, yours or a competitor's; `scored` is false for those; `unscoredReason` is `names_your_brand` or `names_a_competitor`. These fields are on `list_prompts`, `get_prompt` and each result of `add_prompts_bulk` (whose results come back in the order you sent the prompts), so you know straight away which new prompts will count.
+Whether a prompt is scored comes from its text, not its persona. A prompt that names your brand (by name, alias, domain or domain label) or names a tracked competitor (any competitor in the roster, pinned or not) is tracked and its answers are kept, but it does not count toward visibility, mentions or citation share. Each prompt says so: `branded` is true when it names any tracked brand, yours or a competitor's; `scored` is false for those; `unscoredReason` is `names_your_brand` or `names_a_competitor`. These fields are on `list_prompts`, `get_prompt` and each result of `add_prompts_bulk` (whose results come back in the order you sent the prompts), so you know straight away which new prompts will count.
 
 ## Change what is tracked
 

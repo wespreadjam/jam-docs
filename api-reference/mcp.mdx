@@ -52,7 +52,7 @@ Tools under a project route take an optional `projectId` (an id from `list_proje
 
 ## Errors
 
-A failed call comes back as a tool result with `isError: true` and the REST error body as its text. When the REST answer had a `Retry-After` header, the body adds `retryAfterSeconds` and `error` says how long to wait, because clients do not show headers to the model. A tool called without a required path argument (for example `get_action` with no `actionId`) answers `invalid_request` before any request is made. See [Errors and limits](/api-reference/errors).
+A failed call comes back as a tool result with `isError: true` and the REST error body as its text. When the REST answer had a `Retry-After` header, the body adds `retryAfterSeconds` and `error` says how long to wait, because clients do not show headers to the model. The MCP request itself still answers HTTP `200`: a script detects the error by `isError` and `code` (for example `rate_limited`), not by the HTTP status. A tool called without a required path argument (for example `get_action` with no `actionId`) answers `invalid_request` before any request is made. See [Errors and limits](/api-reference/errors).
 
 ## Searching these docs
 
