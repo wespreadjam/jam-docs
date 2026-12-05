@@ -48,7 +48,9 @@ curl https://api.spreadjam.com/v1/support/requests \
 
 The response includes `next`, a sentence your agent can pass on to you about what happens now.
 
-Each message in `get_support_request` has `replyTo` (the earlier message it answers, or `null`) and `reactions` (emoji from you and the team, with who reacted). To answer one message in particular, send its `id` as `replyToId` with `reply_to_support_request`; the team sees it quoted.
+Each message in `get_support_request` has `replyTo` (the earlier message it answers, or `null`) and `reactions`: each emoji with its `count`, `names` (the teammates' names, and "You" for the key owner) and `mine` (true when the key owner reacted). An attachment has a `url` that downloads it for 10 minutes; read the request again for a fresh one. Message bodies are Markdown as written; show them as text or render them as Markdown, never as HTML.
+
+`list_support_requests` lists the newest activity first. Reading a request with `get_support_request` marks its replies read for the key owner, everywhere: `unread` turns false in the dashboard too, and no reply email is sent for what was read. To answer one message in particular, send its `id` as `replyToId` with `reply_to_support_request`; the team sees it quoted.
 
 Support requests work on a lapsed plan too. You can open up to 10 requests and send up to 60 messages an hour. Each message is at most 5,000 characters.
 

@@ -7,7 +7,7 @@ A prompt is a question a buyer asks an AI assistant, like "best invoicing tool f
 
 ## Prompt capacity
 
-Your plan sets how many prompts you can track, from 50 to 1,000 in steps of 50. `get_prompt_cap` returns `cap`, `activeCount` (the slots in use) and `room` (what is left; `null` when the cap is unlimited). A paused prompt keeps its slot and is counted in `activeCount`; a removed one frees it. In `list_prompts`, `counts.tracked` also includes paused prompts (`counts.paused` is the part of it that is paused).
+Your plan sets how many prompts you can track, from 50 to 1,000 in steps of 50. `get_prompt_cap` returns `cap`, `activeCount` (the slots in use) and `room` (what is left; `null` when the cap is unlimited). A paused prompt keeps its slot and is counted in `activeCount` (which counts slots in use, not prompts with `status: "active"`); a removed one frees it. In `list_prompts`, `counts.tracked` also includes paused prompts (`counts.paused` is the part of it that is paused).
 
 Adding past the cap is refused with `409`, `reason` `prompt_cap_reached`, and `context` `{ activeCount, cap, room, requested }`. A bulk add is checked once over the whole batch: if it does not fit, nothing is added. During a free trial that tracks fewer prompts than the plan bought, the refusal is `402 trial_limit` instead (see [Plans and credits](/billing/plans-and-credits#free-trial)).
 
@@ -46,6 +46,8 @@ Edit prompts on the dashboard's prompts page, or over the API and MCP:
 | Reword, retopic, pause, resume or remove up to 100 in one call | `edit_prompts_bulk` |
 | Ask Jam for more | `suggest_prompts`, then `get_prompt_suggestion` for progress |
 | Stop Jam's suggestions | `cancel_prompt_suggestion` |
+
+To act on one topic, list its prompts with `list_prompts` and `topic` (case-insensitive), then change them in one call.
 
 For many changes, use `edit_prompts_bulk` (`PUT /v1/prompts`) rather than one call per prompt: writes are limited to 2 a second. Each item sends its `id` with `text`, `topic`, `paused` (`true` or `false`), or `remove: true` alone; a removed prompt then reads `status: "archived"` (history kept). A prompt's state is in `status` (`active`, `paused`, ...), not in a `paused` field. The call is atomic: one bad item and nothing changes.
 

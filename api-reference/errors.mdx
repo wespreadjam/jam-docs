@@ -19,6 +19,7 @@ Every error has the same JSON body:
 
 - `error` is a sentence that says what to change.
 - `code` is stable. Branch on it, not on `error`. New codes may be added; none is renamed.
+- `docs` links to the code's entry below, on the codes where reading it helps; it is not on every error.
 - `requestId` matches the `X-Request-Id` response header. Quote it to support (as `relatedRequestIds` on a support request). You can send your own `X-Request-Id`. The one error without it is an MCP error raised before any request is made, such as a missing path argument: there was no request to quote.
 - `details` appears on validation errors, one entry per field, with what is accepted (`allowed`, `minimum`, `maximum`, `expected`).
 - `reason` is a finer reason under one `code`, where one code covers several cases (for example `already_running` on a `409` from `POST /v1/visibility-runs`, or `prompt_cap_reached` on a prompt add).

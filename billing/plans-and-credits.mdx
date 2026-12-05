@@ -59,7 +59,11 @@ When the first research run finishes, Jam drafts up to three of the top new page
 
 ## When a plan ends
 
-The workspace becomes read only: reads keep working, and writes answer `402 plan_inactive` until the plan is resumed. Every `402` carries `resolveUrl`, the dashboard page where a person fixes it.
+The workspace becomes read only: reads keep working, and writes answer `402 plan_inactive` until the plan is resumed, including on routes whose description says "Requires a paid plan". Every `402` carries `resolveUrl`, the dashboard page where a person fixes it.
+
+- Scheduled scans stop until the plan is resumed. Everything already measured stays readable.
+- Support requests keep working, so you can still reach the team.
+- A key can still revoke itself (`DELETE /v1/api-keys/{keyId}`).
 
 `get_billing` returns the plan state, whether the key's creator can manage billing (`canManage`), links to manage billing, resume the plan, buy credits and change the plan, and `nextStep`, a sentence saying what to do. The API never charges a card or opens a checkout itself: a person does that on those pages.
 
